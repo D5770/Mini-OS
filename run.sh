@@ -1,7 +1,11 @@
 #!/bin/bash
-#PARA FINALIZAR UNA SECCIÓN PONGO LAS INICIALES DEL NOMBRE Y UNA F, EJEMPLO ZONA DE DRIVERS - ZDDF
+# PARA FINALIZAR UNA SECCIÓN PONGO LAS INICIALES DEL NOMBRE Y UNA F, EJEMPLO ZONA DE DRIVERS - ZDDF
 
 set -e
+
+# Asegura que el script siempre se ejecute desde la raíz del proyecto (/home/user/codes/Mini-OS)
+cd "$(dirname "$0")"
+
 mkdir -p build
 
 # Asegúrate de tener compilada la herramienta host de Limine (solo hace falta una vez)
@@ -9,36 +13,36 @@ if [ ! -f bootloader/Limine-11.x-binary/limine ]; then
     make -C bootloader/Limine-11.x-binary
 fi
 
-#COMPILAR / ENSAMBLAR
-    #ZONA KERNEL
+# COMPILAR / ENSAMBLAR
+    # ZONA KERNEL
 gcc -m64 -ffreestanding -fno-stack-protector -fno-pic -mno-80387 -mno-mmx -mno-sse -mno-sse2 -masm=intel -mcmodel=kernel -mno-red-zone -Ibootloader -Ikernel_64 -c kernel_64/kernel64.c -o build/kernel64.o
 gcc -m64 -ffreestanding -fno-stack-protector -fno-pic -mno-80387 -mno-mmx -mno-sse -mno-sse2 -masm=intel -mcmodel=kernel -mno-red-zone -Ibootloader -Ikernel_64 -c kernel_64/modulos/k_modulo_com3.c -o build/k_modulo_com3.o
 gcc -m64 -ffreestanding -fno-stack-protector -fno-pic -mno-80387 -mno-mmx -mno-sse -mno-sse2 -masm=intel -mcmodel=kernel -mno-red-zone -Ibootloader -Ikernel_64 -c kernel_64/modulos/k_modulo_consola.c -o build/k_modulo_consola.o
-    #ZKF
+    # ZKF
 
 # =====================
 
-    #ZONA DE DRIVERS
-        #KEYBOARD
+    # ZONA DE DRIVERS
+        # KEYBOARD
 nasm -f elf64 drivers_64/keyboard/key_driver.asm -o build/key_driver_asm.o
 gcc -m64 -ffreestanding -fno-stack-protector -fno-pic -mno-80387 -mno-mmx -mno-sse -mno-sse2 -masm=intel -mcmodel=kernel -mno-red-zone -Ibootloader -c drivers_64/keyboard/key_driver.c -o build/key_driver.o
-        #KF
+        # KF
 
-        #EYES_SERIAL (DESECHABLE / RESPALDO)
+        # EYES_SERIAL (DESECHABLE / RESPALDO)
 nasm -f elf64 drivers_64/eyes_serial/eyes.asm -o build/eyes.o
-        #ESF
+        # ESF
 
-        #PANTALLA
+        # PANTALLA
 gcc -m64 -ffreestanding -fno-stack-protector -fno-pic -mno-80387 -mno-mmx -mno-sse -mno-sse2 -masm=intel -mcmodel=kernel -mno-red-zone -Ibootloader -c drivers_64/pantalla/window.c -o build/window.o
-        #PF
+        # PF
 
-    #ZDDF
+    # ZDDF
 
-#CEF
+# CEF
 
 # ====================================
 
-#UNIR Y EMPAQUETAR PARA UEFI (LIMINE)
+# UNIR Y EMPAQUETAR PARA UEFI (LIMINE)
 ld -m elf_x86_64 -nostdlib -static -z max-page-size=0x1000 -T linker.ld \
    build/kernel64.o build/k_modulo_com3.o build/k_modulo_consola.o build/key_driver.o build/key_driver_asm.o build/eyes.o build/window.o -o build/kernel64.elf
 
